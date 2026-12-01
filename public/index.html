@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MIA — Glow Beauty AI Voice Concierge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syncopate:wght@400;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+
+<body>
+  <div class="frame">
+    <!-- LEFT COLUMN -->
+    <aside class="col-left">
+      <div class="top-nav">
+        <span class="nav-item">✦ Collections</span>
+        <span class="nav-item">≡ Menu</span>
+      </div>
+
+      <div class="hero-copy">
+        <div class="wordmark-box">
+          <h1 class="wordmark">MIA</h1>
+        </div>
+
+        <div class="version-line">
+          <span id="brandTitle">GLOW BEAUTY</span> &mdash; <span>V1.0</span>
+        </div>
+
+        <p class="lead-meta">AI Voice Concierge</p>
+        <p class="lead-desc">
+          24/7 speech-native beauty &amp; order support. Track live shipments, log returns, and explore skincare
+          formulas in real time.
+        </p>
+
+        <div class="call-controls">
+          <input type="text" id="customerName" class="name-input" placeholder="Your name (optional)" maxlength="40" />
+          <div class="btn-group">
+            <button id="startBtn" class="btn-editorial btn-start">Talk to Mia</button>
+            <button id="muteBtn" class="btn-editorial" disabled>Mute</button>
+            <button id="endBtn" class="btn-editorial btn-end" disabled>End</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-meta">
+        <div class="status-inline">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">Ready</span>
+        </div>
+        <span class="call-timer" id="callTimer">00:00</span>
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE -->
+    <main class="col-center">
+      <div class="voice-stage" id="voiceOrb">
+        <div class="halo halo-outer"></div>
+        <div class="halo halo-mid"></div>
+        <div class="halo halo-inner"></div>
+        <div class="voice-core">
+          <div class="core-ring"></div>
+          <div class="spectrum" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="core-label">MIA</span>
+        </div>
+      </div>
+
+      <div class="stage-overlay">
+        <p class="orb-caption" id="orbCaption">Tap &ldquo;Talk to Mia&rdquo; to begin a live voice session</p>
+      </div>
+
+      <div class="transcript-drawer">
+        <div class="transcript-bar">
+          <span>Live Transcript</span>
+          <button id="clearBtn" class="clear-link" type="button">Clear</button>
+        </div>
+        <div id="transcriptFeed" class="transcript-feed">
+          <p class="empty-state">Your live conversation with Mia will appear here.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+
+</html>
