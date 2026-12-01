@@ -1,0 +1,105 @@
+{
+  "name": "Glow_Support_Mia",
+  "callTemplate": {
+    "systemPrompt": "REPLACE_WITH_SYSTEM_PROMPT_FROM_ultravox/system-prompt.md",
+    "voice": "YOUR_VOICE_NAME_OR_ID",
+    "firstSpeakerSettings": {
+      "agent": {
+        "text": "Hi, thanks for calling Glow Beauty! I'm Mia. How can I help you today?"
+      }
+    },
+    "selectedTools": [
+      {
+        "toolName": "hangUp"
+      },
+      {
+        "toolName": "queryCorpus",
+        "parameterOverrides": {
+          "corpus_id": "YOUR_CORPUS_ID",
+          "max_results": 5
+        }
+      },
+      {
+        "toolName": "coldTransfer",
+        "nameOverride": "transferToHuman",
+        "parameterOverrides": {
+          "target": "YOUR_SUPPORT_PHONE_OR_SIP"
+        }
+      },
+      {
+        "temporaryTool": {
+          "modelToolName": "lookupOrder",
+          "description": "Look up the live status of a customer's order by order number.",
+          "dynamicParameters": [
+            {
+              "name": "order_number",
+              "location": "PARAMETER_LOCATION_BODY",
+              "schema": {
+                "type": "string",
+                "description": "Order number, digits only"
+              },
+              "required": true
+            }
+          ],
+          "automaticParameters": [
+            {
+              "name": "call_id",
+              "location": "PARAMETER_LOCATION_BODY",
+              "knownValue": "KNOWN_PARAM_CALL_ID"
+            }
+          ],
+          "http": {
+            "baseUrlPattern": "https://your-n8n.com/webhook/lookup-order",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "temporaryTool": {
+          "modelToolName": "createReturnRequest",
+          "description": "Create a return or exchange request for a verified order.",
+          "dynamicParameters": [
+            {
+              "name": "order_number",
+              "location": "PARAMETER_LOCATION_BODY",
+              "schema": {
+                "type": "string",
+                "description": "Order number, digits only"
+              },
+              "required": true
+            },
+            {
+              "name": "reason",
+              "location": "PARAMETER_LOCATION_BODY",
+              "schema": {
+                "type": "string",
+                "description": "Reason for the return or exchange"
+              },
+              "required": true
+            },
+            {
+              "name": "items",
+              "location": "PARAMETER_LOCATION_BODY",
+              "schema": {
+                "type": "string",
+                "description": "Items the customer wants to return or exchange"
+              },
+              "required": true
+            }
+          ],
+          "automaticParameters": [
+            {
+              "name": "call_id",
+              "location": "PARAMETER_LOCATION_BODY",
+              "knownValue": "KNOWN_PARAM_CALL_ID"
+            }
+          ],
+          "http": {
+            "baseUrlPattern": "https://your-n8n.com/webhook/create-return-request",
+            "httpMethod": "POST"
+          }
+        }
+      }
+    ]
+  }
+}

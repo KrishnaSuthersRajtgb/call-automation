@@ -1,0 +1,95 @@
+{
+  "name": "Mia Voice Agent - Lookup Order",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lookup-order",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-lookup-order",
+      "name": "Webhook POST /lookup-order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "resource": "order",
+        "operation": "getAll",
+        "returnAll": false,
+        "limit": 1,
+        "options": {
+          "name": "={{ $json.body.order_number }}"
+        }
+      },
+      "id": "shopify-get-order",
+      "name": "Shopify Get Order",
+      "type": "n8n-nodes-base.shopify",
+      "typeVersion": 1,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const order = $input.first().json;\nconst rawNumber = $('Webhook POST /lookup-order').first().json.body.order_number || '';\nconst spokenNumber = String(rawNumber).replace(/[^0-9]/g, '').split('').join('-');\n\nif (!order || !order.id) {\n  return [{\n    json: {\n      result: `I could not find an order matching ${spokenNumber || 'that number'}. Please double check the order number.`\n    }\n  }];\n}\n\nconst status = order.fulfillment_status || 'processing';\nconst tracking = order.fulfillments?.[0]?.tracking_company;\nlet reply = `Order ${spokenNumber} is currently ${status}.`;\nif (tracking) {\n  reply = `Order ${spokenNumber} was shipped via ${tracking} and is currently ${status}.`;\n}\n\nreturn [{ json: { result: reply } }];"
+      },
+      "id": "code-format-reply",
+      "name": "Build Speakable Reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"result\": $json.result } }}",
+        "options": {}
+      },
+      "id": "respond-to-webhook",
+      "name": "Respond to Agent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [960, 300]
+    }
+  ],
+  "connections": {
+    "Webhook POST /lookup-order": {
+      "main": [
+        [
+          {
+            "node": "Shopify Get Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Shopify Get Order": {
+      "main": [
+        [
+          {
+            "node": "Build Speakable Reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Speakable Reply": {
+      "main": [
+        [
+          {
+            "node": "Respond to Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

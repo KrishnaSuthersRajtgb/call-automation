@@ -1,0 +1,68 @@
+{
+  "name": "Mia Voice Agent - Create Return Request",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "create-return-request",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-create-return",
+      "name": "Webhook POST /create-return-request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst orderNumber = String(body.order_number || '').replace(/[^0-9]/g, '');\nconst spokenNumber = orderNumber.split('').join('-');\n\nreturn [{\n  json: {\n    order_number: orderNumber,\n    spoken_number: spokenNumber,\n    reason: body.reason || 'Not specified',\n    items: body.items || 'Not specified',\n    call_id: body.call_id || '',\n    created_at: new Date().toISOString(),\n    result: `Your return request for order ${spokenNumber} has been logged. Our team will send the return label to your WhatsApp shortly.`\n  }\n}];"
+      },
+      "id": "code-prepare-return",
+      "name": "Prepare Return Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { \"result\": $json.result } }}",
+        "options": {}
+      },
+      "id": "respond-return-webhook",
+      "name": "Respond to Agent",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [740, 300]
+    }
+  ],
+  "connections": {
+    "Webhook POST /create-return-request": {
+      "main": [
+        [
+          {
+            "node": "Prepare Return Payload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Return Payload": {
+      "main": [
+        [
+          {
+            "node": "Respond to Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

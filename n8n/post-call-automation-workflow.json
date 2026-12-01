@@ -1,0 +1,77 @@
+{
+  "name": "Mia Voice Agent - Post-Call Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ultravox-call-ended",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "webhook-call-ended",
+      "name": "Webhook call.ended",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.ultravox.ai/api/calls/{{ $json.body.call.callId }}/messages",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-API-Key",
+              "value": "={{ $env.ULTRAVOX_API_KEY }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "http-fetch-messages",
+      "name": "Fetch Call Transcript",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [480, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const messages = $input.first().json.results || [];\nconst transcript = messages\n  .map(m => `${m.role}: ${m.text || ''}`)\n  .filter(line => !line.endsWith(': '))\n  .join('\\n');\n\nconst hasReactionAlert = /rash|allergic|swelling|burning/i.test(transcript);\n\nreturn [{\n  json: {\n    callId: $('Webhook call.ended').first().json.body?.call?.callId || '',\n    transcript,\n    hasReactionAlert,\n    loggedAt: new Date().toISOString()\n  }\n}];"
+      },
+      "id": "code-format-transcript",
+      "name": "Format Transcript & Alerts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [720, 300]
+    }
+  ],
+  "connections": {
+    "Webhook call.ended": {
+      "main": [
+        [
+          {
+            "node": "Fetch Call Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Call Transcript": {
+      "main": [
+        [
+          {
+            "node": "Format Transcript & Alerts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}
